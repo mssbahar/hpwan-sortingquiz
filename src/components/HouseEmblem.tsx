@@ -17,6 +17,9 @@ export function emblemSvg(id: HouseId, color = '#C9A45C'): string {
   </svg>`
 }
 
-export function HouseEmblem({ id, title }: { id: HouseId; title: string }) {
+export function HouseEmblem({ id, title, photo = true }: { id: HouseId; title: string; photo?: boolean }) {
+  if (!photo) {
+    return <span className="crest crest-mark" role="img" aria-label={title} dangerouslySetInnerHTML={{ __html: emblemSvg(id) }} />
+  }
   return <img className="crest" src={CRESTS[id]} alt={title} />
 }

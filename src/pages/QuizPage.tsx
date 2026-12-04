@@ -1,11 +1,13 @@
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { Shell } from '../components/Shell.tsx'
+import { JOURNEY_ART } from '../data/art.ts'
+import { questionById } from '../data/questionBank.ts'
 import { useAmbience } from '../hooks/useAmbience.tsx'
 import { useQuiz } from '../hooks/useQuiz.tsx'
 import { useI18n } from '../i18n/I18nProvider.tsx'
-import { questionById } from '../data/questions.ts'
 import { sceneForQuestion } from '../utils/scenes.ts'
+import { isComplete, visibleSlots } from '../utils/storage.ts'
 import type { AnswerId } from '../types.ts'
 
 export function QuizPage() {
@@ -15,17 +17,22 @@ export function QuizPage() {
   const navigate = useNavigate()
   const reduce = useReducedMotion()
 
-  if (!attempt || attempt.phase === 'result') {
-    return <Navigate to={attempt?.phase === 'result' ? '/result' : '/'} replace />
+  if (!attempt || attempt.revealStage !== 'quiz') {
+    if (attempt?.revealStage === 'house-reveal') return <Navigate to="/sorting" replace />
+    if (attempt?.revealStage === 'house') return <Navigate to="/house" replace />
+    if (attempt?.revealStage === 'mbti-reveal') return <Navigate to="/mirror" replace />
+    if (attempt?.revealStage === 'combined') return <Navigate to="/result" replace />
+    return <Navigate to="/" replace />
   }
 
   const current = attempt
-  const questionId = current.questionOrder[current.index] ?? current.questionOrder[0]
+  const questionId = current.coreOrder[current.index] ?? current.adaptive[current.index - 23]?.id
+  if (!questionId) return <Navigate to="/" replace />
   const question = questionById(questionId)
   const selected = current.selections[questionId]
-  const answered = current.questionOrder.filter((id) => current.selections[id]).length
-  const percent = Math.round((answered / current.questionOrder.length) * 100)
-  const last = current.index === current.questionOrder.length - 1
+  const answered = visibleSlots(current).filter((id) => current.selections[id]).length
+  const percent = Math.round((answered / 25) * 100)
+  const last = current.index === 24
   const order = current.answerOrder[questionId] ?? question.answers.map((answer) => answer.id)
 
   function choose(answerId: AnswerId) {
@@ -36,8 +43,9 @@ export function QuizPage() {
   function forward() {
     if (!selected) return
     if (last) {
+      if (!isComplete({ ...current, selections: { ...current.selections, [questionId]: selected } })) return
       finish()
-      navigate('/result')
+      navigate('/sorting')
       return
     }
     goTo(current.index + 1)
@@ -52,23 +60,16 @@ export function QuizPage() {
             {percent}% {t.quiz.completed}
           </p>
         </div>
-        <div
-          className="progress"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={percent}
-          aria-label={t.quiz.completed}
-        >
+        <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label={t.quiz.completed}>
           <span style={{ width: `${percent}%` }} />
         </div>
-        <AnimatePresence mode="wait">
+        <img className="scene-card" src={JOURNEY_ART[sceneForQuestion(current.index)]} alt="" />
+        {current.index >= 23 ? <p className="hint">{t.quiz.adaptive}</p> : null}
           <motion.div
             key={questionId}
             initial={reduce ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={reduce ? undefined : { opacity: 0, y: -8 }}
-            transition={{ duration: 0.35 }}
+            transition={{ duration: reduce ? 0 : 0.25 }}
           >
             <h1 className="question">{question.text[lang]}</h1>
             <div className="answers" role="radiogroup" aria-label={question.text[lang]}>
@@ -91,7 +92,6 @@ export function QuizPage() {
               })}
             </div>
           </motion.div>
-        </AnimatePresence>
         <div className="quiz-nav">
           <button className="button" type="button" onClick={() => goTo(current.index - 1)} disabled={current.index === 0}>
             {t.quiz.previous}

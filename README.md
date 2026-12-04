@@ -1,6 +1,6 @@
 # The Sorting Ceremony
 
-An unofficial, fan-inspired personality quiz. Fifteen everyday situations suggest which of four houses — Gryffindor, Ravenclaw, Hufflepuff, or Slytherin — is closest to the way someone makes choices. Nothing is sent to a server. There is no account and no analytics.
+An unofficial, fan-inspired ceremony. Twenty-five everyday questions suggest a Hogwarts house and a 16-type preference. Nothing is sent to a server. There is no account and no analytics.
 
 ## Install
 
@@ -22,6 +22,8 @@ Open the URL Vite prints, usually `http://localhost:5173`.
 npm test
 ```
 
+The suite checks the 164-question bank, the balanced forms, house and MBTI scoring, adaptive selection, archetypes, and old session rejection. `tests/simulation.test.ts` also runs 100,000 seeded response patterns and rewrites `docs/simulation-report.md` from that run.
+
 ## Production build
 
 ```bash
@@ -29,14 +31,12 @@ npm run build
 npm run preview
 ```
 
-The static site is written to `dist/`. Deploy that folder to any static host (Netlify, Vercel, GitHub Pages, or a plain web server). The app uses client-side routes, so the host should serve `index.html` for unknown paths.
+The static site is written to `dist/`. This repository does not deploy it. The app uses client-side routes, so a host should serve `index.html` for unknown paths.
 
-## Scoring
+## How a result is made
 
-Each answer has a hidden primary house (3 points) and secondary house (1 point). A question’s four answers give every house exactly one primary opportunity and one secondary opportunity. Only the final choice for each question is scored, so changing an answer replaces the previous points instead of adding to them.
+Each answer is worth 4 house points, split across one or more houses, or it is a dedicated personality or comparison item with no general house points. A core form offers 76 points to each house. Percentages add to 100. An exact tie stays a joint match. Personality letters are scored separately and never choose the house. The last two questions adapt to close houses or unclear letters. The full rules are in [docs/scoring.md](docs/scoring.md). The latest simulation numbers are in [docs/simulation-report.md](docs/simulation-report.md).
 
-A finished attempt always distributes 60 points. The percentage shown for a house is that house’s points divided by 60. Decimals are turned into whole numbers with the largest-remainder method, so the four percentages add up to 100. If two remainders are equal, the extra percentage point goes to the higher raw score, then to the house with more primary-trait answers. That last step only affects the displayed numbers.
+House names and personality letters stay in English. The interface switches between English and Bahasa Melayu without changing the questions, the order, or the scores.
 
-The highest score is the primary house. If several houses share it, the one with more primary-trait answers is chosen. If those counts are also tied, the result is a joint match. The next house, or tied group, is the secondary match. A unique leader within 3 points of the next house is described as a close match. Ties are never broken at random or by a fixed house order.
-
-House names stay in English in both languages. The interface can be switched between English and Bahasa Melayu without changing answers, question order, or scores.
+Castle photographs are loaded from `public/art/` when they are present. The SVG emblems and the page atmosphere still work when those files are absent.

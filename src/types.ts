@@ -9,19 +9,6 @@ export interface Localized {
   ms: string
 }
 
-export interface Answer {
-  id: AnswerId
-  text: Localized
-  primary: HouseId
-  secondary: HouseId
-}
-
-export interface Question {
-  id: string
-  text: Localized
-  answers: readonly Answer[]
-}
-
 export const HOUSE_ORDER: Record<HouseId, number> = {
   G: 0,
   R: 1,

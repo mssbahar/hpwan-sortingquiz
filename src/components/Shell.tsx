@@ -11,8 +11,11 @@ export type SceneName =
   | 'entrance'
   | 'corridor'
   | 'library'
+  | 'courtyard'
+  | 'observatory'
   | 'moonlight'
   | 'greathall'
+  | 'mirror'
   | 'ceremony'
   | 'house'
   | 'joint'
@@ -23,8 +26,11 @@ const SCENE_IMAGES: Partial<Record<SceneName, string>> = {
   entrance: '/art/entrance.jpg',
   corridor: '/art/corridor.jpg',
   library: '/art/library.jpg',
+  courtyard: '/art/moonlight.jpg',
+  observatory: '/art/library.jpg',
   moonlight: '/art/moonlight.jpg',
   greathall: '/art/hall.jpg',
+  mirror: '/art/library.jpg',
   ceremony: '/art/hall.jpg',
 }
 
@@ -66,7 +72,7 @@ export function Shell({
       </header>
       <main className="stage">{children}</main>
       <footer className="site-footer">
-        <p>{t.disclaimer}</p>
+        <p className="credit">{t.credit}</p>
       </footer>
     </div>
   )

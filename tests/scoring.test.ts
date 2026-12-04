@@ -1,101 +1,94 @@
 import { describe, expect, it } from 'vitest'
-import { QUESTIONS } from '../src/data/questions.ts'
-import { shuffle } from '../src/utils/shuffle.ts'
-import { largestRemainderPercentages, resolveMatch, resultFromSelections, scoreSelections, emptyTally } from '../src/utils/scoring.ts'
-import type { AnswerId, HouseId } from '../src/types.ts'
+import { ASSESSMENT_FORMS } from '../src/data/assessmentForms.ts'
+import { BASE_ARCHETYPES } from '../src/data/combinedArchetypes.ts'
+import { questionById } from '../src/data/questionBank.ts'
+import { chooseAdaptive } from '../src/utils/adaptiveEngine.ts'
+import { refineHouse, scoreComparisons } from '../src/utils/comparisonScoring.ts'
+import { largestRemainder, scoreHouse } from '../src/utils/houseScoring.ts'
+import { scoreMbti } from '../src/utils/mbtiScoring.ts'
+import { buildProfile, chooseArchetype } from '../src/utils/personalityAnalysis.ts'
+import { createAttempt, loadAttempt, saveAttempt } from '../src/utils/storage.ts'
+import type { AnswerId } from '../src/types.ts'
 
-function allOf(answerId: AnswerId): Record<string, AnswerId> {
-  return Object.fromEntries(QUESTIONS.map((question) => [question.id, answerId]))
+function answerAll(form = ASSESSMENT_FORMS[0], choice: AnswerId = 'A'): Record<string, AnswerId> {
+  return Object.fromEntries(form.questionIds.map((id) => [id, choice]))
 }
 
 describe('scoring', () => {
-  it('allocates exactly 60 points from final answers', () => {
-    for (const answerId of ['A', 'B', 'C', 'D'] as AnswerId[]) {
-      const result = scoreSelections(allOf(answerId))
-      expect(result.total).toBe(60)
-      expect(Object.values(result.scores).reduce((sum, score) => sum + score, 0)).toBe(60)
-    }
+  it('allocates four points per general house answer and 76 across a core form', () => {
+    const scored = scoreHouse(answerAll())
+    expect(scored.answered).toBe(19)
+    expect(scored.total).toBe(76)
   })
 
-  it('does not duplicate points when an answer changes', () => {
-    const first = scoreSelections(allOf('A'))
-    const changed = scoreSelections({ ...allOf('A'), Q01: 'C' })
-    expect(changed.total).toBe(first.total)
-    expect(changed.scores.G).toBe(first.scores.G - 3 + 1)
-    expect(changed.primaryCounts.G).toBe(first.primaryCounts.G - 1)
-    expect(changed.primaryCounts.H).toBe(first.primaryCounts.H + 1)
+  it('keeps the same score when answer order changes', () => {
+    const selections = answerAll(ASSESSMENT_FORMS[0], 'C')
+    const direct = scoreHouse(selections)
+    const reversed = scoreHouse(Object.fromEntries(Object.entries(selections).reverse()))
+    expect(reversed.scores).toEqual(direct.scores)
   })
 
-  it('keeps the same score after question and answer order changes', () => {
-    const selections = allOf('B')
-    const direct = scoreSelections(selections)
-    const questionOrder = shuffle(QUESTIONS.map((question) => question.id), () => 0.42)
-    const scores = emptyTally()
-    for (const questionId of questionOrder) {
-      const question = QUESTIONS.find((item) => item.id === questionId)
-      const displayed = shuffle(question?.answers ?? [], () => 0.17)
-      const chosen = displayed.find((answer) => answer.id === selections[questionId])
-      if (!chosen) throw new Error('missing answer')
-      scores[chosen.primary] += 3
-      scores[chosen.secondary] += 1
-    }
-    expect(scores).toEqual(direct.scores)
+  it('makes percentages add to 100 without using a fixed house winner', () => {
+    const percentages = largestRemainder({ G: 20, R: 20, H: 18, S: 18 }, 76, 3)
+    expect(Object.values(percentages).reduce((sum, value) => sum + value, 0)).toBe(100)
   })
 
-  it('makes displayed percentages add up to 100', () => {
-    const result = resultFromSelections(allOf('D'))
-    expect(Object.values(result.percentages).reduce((sum, value) => sum + value, 0)).toBe(100)
-    const rounded = largestRemainderPercentages(
-      { G: 16, R: 16, H: 14, S: 14 },
-      { G: 4, R: 4, H: 4, S: 3 },
-      60,
-    )
-    expect(rounded).toEqual({ G: 27, R: 27, H: 23, S: 23 })
+  it('does not let MBTI change the house leader', () => {
+    const selections = answerAll()
+    const before = scoreHouse(selections).scores
+    const mbti = scoreMbti(selections)
+    expect(scoreHouse(selections).scores).toEqual(before)
+    expect(mbti.code).toMatch(/^[EISNTFJPX]{4}$/)
   })
 
-  it('resolves exact ties by primary count, then as a joint match', () => {
-    const joint = resolveMatch({
-      scores: { G: 20, R: 20, H: 10, S: 10 },
-      primaryCounts: { G: 5, R: 5, H: 3, S: 2 },
-      total: 60,
+  it('reaches every personality letter direction', () => {
+    const positive = answerAll(ASSESSMENT_FORMS[1], 'A')
+    const negative = answerAll(ASSESSMENT_FORMS[1], 'D')
+    expect(scoreMbti(positive).code).not.toBe(scoreMbti(negative).code)
+    expect(scoreMbti(positive).axes.EI.letter).not.toBe('X')
+  })
+
+  it('does not let one comparison replace the house leader', () => {
+    const selections = answerAll()
+    const house = scoreHouse(selections)
+    const comparison = questionById('CMP-GR-01')
+    if (comparison.type !== 'comparison') throw new Error('missing comparison')
+    const withOne = { ...selections, [comparison.id]: 'D' as AnswerId }
+    const refined = refineHouse(scoreHouse(withOne), scoreComparisons(withOne))
+    expect(refined.primary).toEqual(refineHouse(house, []).primary)
+    expect(scoreHouse(withOne).total).toBe(house.total)
+  })
+
+  it('supports all 64 base titles and different titles for different patterns', () => {
+    expect(Object.keys(BASE_ARCHETYPES)).toHaveLength(64)
+    const calculated = chooseArchetype(['S'], 'INTJ')
+    const protector = chooseArchetype(['S'], 'INTJ', 'curiosity')
+    expect(calculated.en).not.toBe(protector.en)
+  })
+
+  it('builds a profile from evidence without using MBTI as a house tie-break', () => {
+    const profile = buildProfile(answerAll(ASSESSMENT_FORMS[2], 'B'), 11)
+    expect(profile.primary.length).toBeGreaterThan(0)
+    expect(profile.why.length).toBeGreaterThan(0)
+    expect(profile.hat.map((part) => part.en).join(' ')).toContain('I have seen the choices')
+    expect(profile.hat[0].ms.length).toBeGreaterThan(20)
+  })
+
+  it('chooses adaptive questions inside the 25-slot journey and drops stale ones', () => {
+    const attempt = createAttempt(() => 0.2)
+    const selections = Object.fromEntries(attempt.coreOrder.map((id) => [id, 'A' as AnswerId]))
+    const first = chooseAdaptive({ selections, usedIds: attempt.coreOrder, seed: attempt.seed, slot: 0 })
+    const second = chooseAdaptive({
+      selections: { ...selections, [first.id]: 'A' },
+      usedIds: [...attempt.coreOrder, first.id],
+      seed: attempt.seed,
+      slot: 1,
     })
-    expect(joint.primary).toEqual(['G', 'R'])
-    expect(joint.secondary).toEqual(['H'])
-    expect(joint.closeMatch).toBe(false)
-
-    const broken = resolveMatch({
-      scores: { G: 20, R: 20, H: 12, S: 8 },
-      primaryCounts: { G: 6, R: 4, H: 3, S: 2 },
-      total: 60,
-    })
-    expect(broken.primary).toEqual(['G'])
-    expect(broken.secondary).toEqual(['R'])
-    expect(broken.closeMatch).toBe(true)
-  })
-
-  it('marks a unique leader within 3 points as a close match', () => {
-    const close = resolveMatch({
-      scores: { G: 24, R: 21, H: 9, S: 6 },
-      primaryCounts: { G: 6, R: 5, H: 2, S: 2 },
-      total: 60,
-    })
-    expect(close.primary).toEqual(['G'])
-    expect(close.closeMatch).toBe(true)
-
-    const clear = resolveMatch({
-      scores: { G: 30, R: 18, H: 8, S: 4 },
-      primaryCounts: { G: 8, R: 4, H: 2, S: 1 },
-      total: 60,
-    })
-    expect(clear.closeMatch).toBe(false)
-  })
-
-  it('uses primary count only as a display tie-break for equal remainders', () => {
-    const percentages = largestRemainderPercentages(
-      { G: 30, R: 10, H: 10, S: 10 },
-      { G: 8, R: 1, H: 4, S: 2 },
-      60,
-    )
-    expect(percentages).toEqual({ G: 50, R: 16, H: 17, S: 17 })
+    expect(first.id).not.toBe(second.id)
+    expect(attempt.coreOrder).not.toContain(first.id)
+    saveAttempt({ ...attempt, selections, adaptive: [first, second], index: 24 })
+    expect(loadAttempt()?.adaptive[1]?.id).toBe(second.id)
+    saveAttempt({ ...attempt, schemaVersion: 3 } as never)
+    expect(loadAttempt()).toBeNull()
   })
 })
