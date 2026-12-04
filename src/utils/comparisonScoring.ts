@@ -68,6 +68,17 @@ export function refineHouse(
   }
 }
 
+export function comparisonsAgree(breakdown: HouseBreakdown, comparisons: readonly ComparisonHit[]): boolean {
+  if (comparisons.length < 2 || breakdown.answered < 15) return false
+  const pairHits = comparisons.filter((hit) => comparisons.every((item) => samePair(item.pair, hit.pair)))
+  if (pairHits.length < 2) return false
+  const close = closeHouses(breakdown)
+  if (!pairHits.every((hit) => hit.pair.every((house) => close.includes(house)))) return false
+  const signs = pairHits.map((hit) => Math.sign(hit.score))
+  const combined = pairHits.reduce((sum, hit) => sum + hit.score, 0)
+  return signs.every((sign) => sign !== 0 && sign === signs[0]) && Math.abs(combined) >= COMPARISON_REFINE_MIN
+}
+
 export function percentageSnapshot(scores: HouseScores): HouseScores {
   return { ...scores }
 }

@@ -45,6 +45,7 @@ export function LandingPage() {
               {attempt?.revealStage === 'quiz' ? t.continue : t.viewResult}
             </Link>
           ) : null}
+          <Link className="button" to="/examples">{t.story.examples}</Link>
         </div>
       </section>
     </Shell>

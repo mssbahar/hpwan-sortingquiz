@@ -20,6 +20,7 @@ interface QuizValue {
   markCeremonySeen: () => void
   markMbtiCeremonySeen: () => void
   retake: () => void
+  replace: (next: AttemptState) => void
 }
 
 const QuizContext = createContext<QuizValue | null>(null)
@@ -85,6 +86,7 @@ export function QuizProvider({ children }: { children: ReactNode }) {
         clearAttempt()
         setAttempt(null)
       },
+      replace: (next: AttemptState) => setAttempt(next),
     }),
     [attempt],
   )

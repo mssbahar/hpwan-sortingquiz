@@ -72,6 +72,13 @@ export const ms: Dictionary = {
   },
   story: {
     eyebrow: 'Kisah Diri Anda',
+    sides: 'Sisi diri anda yang berbeza',
+    twoSides: 'Dua sisi diri anda',
+    familiar: 'Benda yang mungkin rasa biasa',
+    nature: 'Tabiat Hogwarts anda',
+    mind: 'Macam mana minda anda berfungsi',
+    examples: 'Contoh keputusan',
+    examplesLede: 'Percubaan 25 soalan yang disimpan, termasuk keputusan campuran dan rapat. Bahasa boleh ditukar pada keputusan.',
     combined: 'Personaliti gabungan anda',
     strengths: 'Kekuatan anda',
     blind: 'Titik buta yang mungkin',

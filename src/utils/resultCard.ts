@@ -1,7 +1,7 @@
 import { CRESTS, HOUSE_SCENES } from '../data/art.ts'
 import { HOUSES, houseList } from '../data/houses.ts'
 import type { Dictionary } from '../i18n/en.ts'
-import { HOUSE_IDS, type Lang } from '../types.ts'
+import { type Lang } from '../types.ts'
 import { line, type PersonalityProfile } from './personalityAnalysis.ts'
 
 export interface CardCopy {
@@ -133,29 +133,10 @@ export async function renderResultCard(copy: CardCopy): Promise<Blob> {
   ctx.font = '500 26px Cinzel, Palatino, serif'
   ctx.fillText(`${title}  ·  ${code}`, 540, afterTitle + 6)
 
-  if (copy.profile.answered >= 15) {
-    const barW = 150
-    const gap = 28
-    const total = HOUSE_IDS.length * barW + (HOUSE_IDS.length - 1) * gap
-    let x = (1080 - total) / 2
-    const y = 1148
-    for (const house of HOUSE_IDS) {
-      const pct = copy.profile.percentages[house]
-      ctx.fillStyle = 'rgba(245,233,208,0.16)'
-      ctx.fillRect(x, y, barW, 6)
-      ctx.fillStyle = house === lead || copy.profile.primary.includes(house) ? '#c9a45c' : 'rgba(201,164,92,0.45)'
-      ctx.fillRect(x, y, barW * (pct / 100), 6)
-      ctx.fillStyle = '#f5e9d0'
-      ctx.font = '500 16px Cinzel, Palatino, serif'
-      ctx.fillText(`${HOUSES[house].name}  ${pct}%`, x + barW / 2, y + 32)
-      x += barW + gap
-    }
-  }
-
-  ctx.fillStyle = 'rgba(245,233,208,0.88)'
+  ctx.fillStyle = 'rgba(245,233,208,0.92)'
   ctx.font = '400 22px Inter, sans-serif'
-  const story = wrap(ctx, line(copy.lang, copy.profile.matters), 760).slice(0, 2)
-  story.forEach((row, index) => ctx.fillText(row, 540, 1236 + index * 30))
+  const story = wrap(ctx, line(copy.lang, copy.profile.story.statement), 760).slice(0, 3)
+  story.forEach((row, index) => ctx.fillText(row, 540, 1188 + index * 30))
 
   ctx.fillStyle = 'rgba(201,164,92,0.8)'
   ctx.font = '500 16px Inter, sans-serif'

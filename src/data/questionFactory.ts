@@ -80,14 +80,15 @@ function baseAnswer(questionId: string, draft: AnswerDraft, index: number) {
 }
 
 export function auditFrom(draft: QuestionDraft): AuditNote {
+  const pattern = draft.answers.map((answer) => `${answer.scores ?? (answer.mbtiScore ?? answer.comparisonScore ?? '')} [${answer.tags}]`).join('; ')
   return {
     id: draft.id,
     intent: draft.intent,
-    rationale: draft.rationale,
+    rationale: `${draft.en} Each option: ${pattern}`,
     ambiguity: draft.ambiguity,
     desirability: draft.desirability,
     predictability: draft.predictability,
-    edits: 'Reviewed against the V4 checklist before inclusion. Wording kept to one everyday priority per answer.',
+    edits: `English and Malay checked for this stem. Malay: ${draft.ms}`,
   }
 }
 

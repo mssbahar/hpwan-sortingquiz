@@ -49,58 +49,59 @@ export function CombinedResultPage() {
           <p className="you-line">
             {profile.primary.length > 1 ? houseList(profile.primary) : HOUSES[lead].name} · {profile.mbti.code}
           </p>
+          <p className="you-headline">{line(lang, profile.story.headline)}</p>
+          <p className="identity">{line(lang, profile.story.statement)}</p>
+          <ul className="traits">
+            {profile.story.traits.map((trait) => (
+              <li key={trait.en}>{line(lang, trait)}</li>
+            ))}
+          </ul>
         </header>
         <SealedLetter
           eyebrow={t.story.hat}
-          paragraphs={profile.hat.map((part) => line(lang, part))}
+          paragraphs={profile.story.hat.map((part) => line(lang, part))}
           signature={t.letter.signed}
           openLabel={t.letter.open}
           house={lead}
         />
-        {profile.answered >= 15 ? <HouseScoreChart percentages={profile.percentages} primary={profile.primary} /> : null}
-        <section className="panel">
-          <h2>{t.story.combined}</h2>
-          {profile.portrait.map((item) => (
-            <p key={item.en}>{line(lang, item)}</p>
-          ))}
-          <p>{line(lang, profile.combined)}</p>
-          {profile.contrasts.map((item) => (
-            <p key={item.en}>{line(lang, item)}</p>
+        <section className="profile-grid">
+          {profile.story.discoveries.map((item) => (
+            <article className="profile-card" key={item.id}>
+              <h2>{line(lang, item.headline)}</h2>
+              <p>{line(lang, item.body)}</p>
+            </article>
           ))}
         </section>
-        <MbtiPreferenceChart profile={profile.mbti} t={t} />
+        {profile.story.twoSides ? (
+          <section className="panel">
+            <h2>{t.story.twoSides}</h2>
+            <div className="side-pair">
+              <p>{line(lang, profile.story.twoSides.left)}</p>
+              <p>{line(lang, profile.story.twoSides.right)}</p>
+            </div>
+          </section>
+        ) : null}
         <section className="panel">
-          <h2>{t.story.strengths}</h2>
-          {profile.strengths.length > 0 ? (
-            <ul className="magic-list">
-              {profile.strengths.map((item) => (
-                <li key={item.en}>{line(lang, item)}</li>
-              ))}
-            </ul>
-          ) : (
-            <p>{t.story.emptyStrength}</p>
-          )}
-        </section>
-        <section className="panel">
-          <h2>{t.story.blind}</h2>
+          <h2>{t.story.familiar}</h2>
           <ul className="magic-list">
-            {profile.blindSpots.map((item) => (
+            {profile.story.familiar.map((item) => (
               <li key={item.en}>{line(lang, item)}</li>
             ))}
           </ul>
         </section>
-        <section className="panel">
-          <h2>{t.story.challenges}</h2>
-          <p>{line(lang, profile.challenges)}</p>
-        </section>
-        <section className="panel">
-          <h2>{t.story.matters}</h2>
-          <p>{line(lang, profile.matters)}</p>
-        </section>
-        <section className="panel">
-          <h2>{t.story.growth}</h2>
-          <p>{line(lang, profile.growth)}</p>
-        </section>
+        {profile.answered >= 15 ? (
+          <section className="panel">
+            <h2>{t.story.nature}</h2>
+            <HouseScoreChart percentages={profile.percentages} primary={profile.primary} />
+            <p>{line(lang, profile.story.nature)}</p>
+          </section>
+        ) : null}
+        <details className="profile-card wide">
+          <summary>{t.story.mind}</summary>
+          <MbtiPreferenceChart profile={profile.mbti} t={t} />
+          <p>{t.mbti.indicator}</p>
+          {profile.mbti.alternatives.length > 0 ? <p>{t.mbti.slight} {t.mbti.alternative}: {profile.mbti.alternatives.join(', ')}</p> : null}
+        </details>
         <ResultActions profile={profile} />
       </article>
     </Shell>

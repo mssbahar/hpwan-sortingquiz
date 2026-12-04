@@ -3,6 +3,7 @@ import { baseTitle, JOINT_TITLES, TAG_ARCHETYPE } from '../data/combinedArchetyp
 import { GROWTH_STEP, HOUSE_DAY, HOUSE_WHY, LETTER_HOW, TAG_LIMIT, TAG_PHRASE, TAG_SCENE, TAG_STRENGTH } from '../data/personalityInsights.ts'
 import { questionById } from '../data/questionBank.ts'
 import { jointKey, type AnswerId, type HouseId, type Lang, type Localized } from '../types.ts'
+import { composeIdentity, type IdentityStory } from './identityStory.ts'
 import { TRAIT_TAGS, type MbtiAxis, type TraitTag } from '../types/assessment.ts'
 import { refineHouse, scoreComparisons } from './comparisonScoring.ts'
 import { closeHouses, largestRemainder, scoreHouse, secondaryHouses } from './houseScoring.ts'
@@ -40,6 +41,7 @@ export interface PersonalityProfile {
   portrait: Localized[]
   hat: Localized[]
   contrasts: Localized[]
+  story: IdentityStory
 }
 
 function text(lang: Lang, value: Localized): string {
@@ -98,7 +100,18 @@ export function buildProfile(selections: Readonly<Record<string, AnswerId>>, see
   const challenges = challengeLine(lead, mbti.axes.JP, strong[0])
   const combined = combinedLine(refined.primary, mbti, strong, contrasts[0])
   const portrait = portraitLines(refined.primary, mbti, strong, archetype)
-  const hat = hatLetter(refined.primary, mbti, archetype, why[0], strong, strengths, blindSpots)
+  const secondary = refined.secondary.length > 0 ? refined.secondary : secondaryHouses(house.scores, refined.primary)
+  const close = refined.primary.length === 1 && closeHouses(house).length > 1
+  const story = composeIdentity({
+    selections,
+    patterns,
+    mbti,
+    primary: refined.primary,
+    secondary,
+    close,
+    refined: refined.refined,
+    percentages,
+  })
 
   return {
     scores: house.scores,
@@ -106,8 +119,8 @@ export function buildProfile(selections: Readonly<Record<string, AnswerId>>, see
     answered: house.answered,
     percentages,
     primary: refined.primary,
-    secondary: refined.secondary.length > 0 ? refined.secondary : secondaryHouses(house.scores, refined.primary),
-    close: refined.primary.length === 1 && closeHouses(house).length > 1,
+    secondary,
+    close,
     provisional: house.answered < 15,
     refined: refined.refined,
     refinementNote: refined.note,
@@ -122,8 +135,9 @@ export function buildProfile(selections: Readonly<Record<string, AnswerId>>, see
     matters,
     growth,
     portrait,
-    hat,
+    hat: story.hat,
     contrasts,
+    story,
   }
 }
 
@@ -331,69 +345,6 @@ function challengeLine(house: HouseId | undefined, judging: AxisScore, pattern?:
     `Under pressure, your answers do not show a settled preference for structure or flexibility. What they do show is attention to ${lean.en}.`,
     `Dalam tekanan, jawapan anda tidak menunjukkan kecenderungan tetap untuk struktur atau kelonggaran. Yang ditunjukkan ialah perhatian kepada ${lean.ms}.`,
   )
-}
-
-function hatLetter(
-  primary: readonly HouseId[],
-  mbti: MbtiProfile,
-  archetype: Localized,
-  why: Localized | undefined,
-  strong: Pattern[],
-  strengths: Localized[],
-  blindSpots: Localized[],
-): Localized[] {
-  const houseName = primary.length === 1 ? HOUSES[primary[0]].name : houseList(primary)
-  const mind = (['EI', 'SN', 'TF', 'JP'] as MbtiAxis[])
-    .map((axis) => LETTER_HOW[mbti.axes[axis].letter])
-    .filter((item) => item && !item.en.startsWith('One preference'))
-  const theme = strong[0]
-    ? both(TAG_PHRASE[strong[0].tag].en, TAG_PHRASE[strong[0].tag].ms)
-    : both('more than one good reason', 'lebih daripada satu alasan yang baik')
-  const other = strong[1]
-    ? both(TAG_PHRASE[strong[1].tag].en, TAG_PHRASE[strong[1].tag].ms)
-    : null
-  const belong = why ?? both(
-    'Your answers kept returning to the same kind of choice.',
-    'Jawapan anda terus kembali kepada jenis pilihan yang sama.',
-  )
-  const gift = strengths[0] ?? both(
-    'There is a steadiness in the way you choose.',
-    'Ada ketetapan dalam cara anda memilih.',
-  )
-  const caution = blindSpots[0] ?? both(
-    'Every strength has a shadow, and yours is no exception.',
-    'Setiap kekuatan ada bayangannya, dan kekuatan anda tidak terkecuali.',
-  )
-  return [
-    both(
-      `I have seen the choices you make. Do not ask me to split you into a house and then a personality, as though they were two people wearing one coat. They are both you.`,
-      `Saya telah melihat pilihan yang anda buat. Jangan minta saya memisahkan anda kepada sebuah rumah dan kemudian satu personaliti, seolah-olah dua orang memakai satu kot. Kedua-duanya ialah anda.`,
-    ),
-    both(
-      `You sit with ${houseName}. ${belong.en} That is not a costume. It is the direction your answers kept walking.`,
-      `Anda duduk bersama ${houseName}. ${belong.ms} Itu bukan pakaian. Ia arah yang jawapan anda terus lalui.`,
-    ),
-    both(
-      `And the mind that walks there is ${mbti.code}. ${mind.map((item) => item.en).join(' ')} The name I would give this whole person is ${archetype.en}.`,
-      `Dan minda yang berjalan di situ ialah ${mbti.code}. ${mind.map((item) => item.ms).join(' ')} Nama yang saya berikan kepada keseluruhan diri ini ialah ${archetype.ms}.`,
-    ),
-    both(
-      other
-        ? `What you return to is ${theme.en}, and beside it, ${other.en}. ${gift.en}`
-        : `What you return to is ${theme.en}. ${gift.en}`,
-      other
-        ? `Apa yang anda kembali kepadanya ialah ${theme.ms}, dan di sisinya, ${other.ms}. ${gift.ms}`
-        : `Apa yang anda kembali kepadanya ialah ${theme.ms}. ${gift.ms}`,
-    ),
-    both(
-      `A hat that only flatters is not worth wearing. ${caution.en} The next time two good things pull against each other, notice which one you protect, and choose with both eyes open.`,
-      `Topi yang hanya memuji tidak layak dipakai. ${caution.ms} Apabila dua perkara baik menarik ke arah berbeza, perasan yang mana satu anda lindungi, dan pilih dengan kedua-dua mata terbuka.`,
-    ),
-    both(
-      `So I will say it once. This is you: ${houseName}, with the mind of ${mbti.code}. Keep them together. They were never two stories.`,
-      `Jadi saya akan katakan sekali. Inilah anda: ${houseName}, dengan minda ${mbti.code}. Kekalkan keduanya bersama. Mereka tidak pernah dua cerita.`,
-    ),
-  ]
 }
 
 export function usedTags(): TraitTag[] {

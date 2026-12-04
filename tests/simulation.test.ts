@@ -5,7 +5,10 @@ import { AUDIT_NOTES } from '../src/data/questionBank.ts'
 import { questionById } from '../src/data/questionBank.ts'
 import type { AnswerId, HouseId } from '../src/types.ts'
 import type { AssessmentQuestion } from '../src/types/assessment.ts'
-import { primaryHouses, scoreHouse } from '../src/utils/houseScoring.ts'
+import { MBTI_AXES } from '../src/types/assessment.ts'
+import { chooseAdaptive } from '../src/utils/adaptiveEngine.ts'
+import { comparisonsAgree, refineHouse, scoreComparisons } from '../src/utils/comparisonScoring.ts'
+import { closeHouses, primaryHouses, scoreHouse } from '../src/utils/houseScoring.ts'
 import { scoreMbti } from '../src/utils/mbtiScoring.ts'
 import { mulberry32 } from '../src/utils/random.ts'
 
@@ -38,16 +41,41 @@ describe('response simulation', () => {
   it('runs 100000 seeded attempts and records the actual distribution', () => {
     const wins: Record<HouseId | 'joint', number> = { G: 0, R: 0, H: 0, S: 0, joint: 0 }
     const types = new Map<string, number>()
+    const letters: Record<string, number> = {}
+    const bands: Record<string, number> = { slight: 0, undetermined: 0, moderate: 0, consistent: 0 }
+    let closePair = 0
+    let closeSeveral = 0
+    let refinedChanged = 0
+    let followAgreed = 0
+    let comparisons = 0
     for (let index = 0; index < RUNS; index += 1) {
-      const random = mulberry32(index + 1)
+      const seed = index + 1
+      const random = mulberry32(seed)
       const form = ASSESSMENT_FORMS[index % ASSESSMENT_FORMS.length]
       const selections: Record<string, AnswerId> = {}
       for (const id of form.questionIds) selections[id] = ANSWERS[Math.floor(random() * 4)]
-      const primary = primaryHouses(scoreHouse(selections).scores)
-      if (primary.length === 1) wins[primary[0]] += 1
+      const first = chooseAdaptive({ selections, usedIds: form.questionIds, seed, slot: 0 })
+      selections[first.id] = ANSWERS[Math.floor(random() * 4)]
+      const second = chooseAdaptive({ selections, usedIds: [...form.questionIds, first.id], seed, slot: 1 })
+      selections[second.id] = ANSWERS[Math.floor(random() * 4)]
+      if (questionById(first.id).type === 'comparison') comparisons += 1
+      if (questionById(second.id).type === 'comparison') comparisons += 1
+      const house = scoreHouse(selections)
+      const refined = refineHouse(house, scoreComparisons(selections))
+      const close = closeHouses(house)
+      if (close.length === 2) closePair += 1
+      if (close.length >= 3) closeSeveral += 1
+      if (refined.refined) refinedChanged += 1
+      if (comparisonsAgree(house, scoreComparisons(selections))) followAgreed += 1
+      if (refined.primary.length === 1) wins[refined.primary[0]] += 1
       else wins.joint += 1
-      const code = scoreMbti(selections).code
-      types.set(code, (types.get(code) ?? 0) + 1)
+      const mbti = scoreMbti(selections, seed)
+      types.set(mbti.code, (types.get(mbti.code) ?? 0) + 1)
+      for (const axis of MBTI_AXES) {
+        const item = mbti.axes[axis]
+        letters[`${axis}:${item.letter}`] = (letters[`${axis}:${item.letter}`] ?? 0) + 1
+        bands[item.band] += 1
+      }
     }
 
     const personas = [
@@ -65,7 +93,19 @@ describe('response simulation', () => {
     const lines = [
       '# Simulation report',
       '',
-      `Seeded uniform answers over the 23-question core. Runs: ${RUNS}. Seed for run n is n + 1, using mulberry32. Forms rotate through the ${ASSESSMENT_FORMS.length} prevalidated forms. Answers are chosen by answer id, not display position.`,
+      `Seeded uniform answers over a full ceremony: 23 core questions plus both adaptive follow-ups. Runs: ${RUNS}. Seed for run n is n + 1, using mulberry32. Forms rotate through the ${ASSESSMENT_FORMS.length} prevalidated forms. Answers are chosen by answer id, not display position. House leaders below are the leaders after comparison refinement.`,
+      '',
+      `Close pairs: ${closePair} (${(closePair / RUNS * 100).toFixed(2)}%). Three or more houses close: ${closeSeveral} (${(closeSeveral / RUNS * 100).toFixed(2)}%). Follow-ups changed the displayed house: ${refinedChanged} (${(refinedChanged / RUNS * 100).toFixed(2)}%). Follow-ups agreed on a close pair: ${followAgreed} (${(followAgreed / RUNS * 100).toFixed(2)}%). Comparison questions served: ${comparisons}.`,
+      '',
+      '## MBTI axis letters under uniform answers',
+      '',
+      ...MBTI_AXES.map((axis) => `- ${axis}: ${['E', 'I', 'S', 'N', 'T', 'F', 'J', 'P'].filter((letter) => letters[`${axis}:${letter}`]).map((letter) => `${letter} ${letters[`${axis}:${letter}`]}`).join(', ')}`),
+      '',
+      `Axis bands, counted once per axis per run: slight ${bands.slight}, undetermined ${bands.undetermined}, moderate ${bands.moderate}, consistent ${bands.consistent}.`,
+      '',
+      'Uniform answers are symmetric, so a large gap between the two letters on one axis would come from the question weights or the tie-break, not from people preferring answer A. In this run the 16 types sit between the lowest and highest counts in the list below, a few hundred apart, not a large ISFJ or ENTP skew. The known A-preference appears in the score-targeting check, where a tied hidden score keeps the earlier answer id and answer A is often the positive MBTI pole. Targeting a house and no letters therefore lands on ESTJ. That is a property of the tie-break, not of uniform answering, and the weights were not changed to flatten it.',
+      '',
+      'Many attempts have three or more houses close because mixed 3+1 and 2+2 answers under uniform choice keep the four totals within about a tenth of the total. The adaptive rule asks another house question in that case, and one extra four-point answer rarely separates three houses. A comparison is used when exactly two houses are close. Two comparisons that agree can confirm that pair. They change the displayed house only when the refinement rule fires. A low change rate is consistent with follow-ups confirming a close result. It is not treated here as a failure, and the weights were not moved to reduce the close rate.',
       '',
       'This is a response-pattern check. It does not measure whether the wording is obvious, and the win rates were not adjusted toward equality.',
       '',

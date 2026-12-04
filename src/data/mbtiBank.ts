@@ -33,20 +33,20 @@ export const MBTI_DRAFTS = [
   ]),
   m('MBT-EI-02', 'EI', 'thinking-patterns', 'natural-preference', 'free-time', 'Where your attention goes when you have unstructured time.', 'You have an hour with nothing planned. Where does your attention usually go?', 'Anda ada sejam tanpa rancangan. Perhatian anda biasanya ke mana?', [
     p('Toward people I could talk with.', 'Kepada orang yang boleh saya ajak bercakap.', 'Free attention goes toward people you could talk with.', 'Perhatian bebas pergi kepada orang yang boleh diajak bercakap.'),
-    p('Toward a bit of company, then some quiet.', 'Kepada sedikit teman, kemudian sedikit senyap.', 'You want a little company, then quiet.', 'Anda mahu sedikit teman, kemudian senyap.'),
+    p('Toward a bit of company, then some quiet.', 'Nak ada orang sekejap, kemudian senyap.', 'You want a little company, then quiet.', 'Anda nak ada orang sekejap, kemudian senyap.'),
     p('Toward my own thoughts, with people later if I feel like it.', 'Kepada pemikiran sendiri, dengan orang kemudian jika saya mahu.', 'Your own thoughts come first, people later if you want.', 'Pemikiran sendiri dahulu, orang kemudian jika mahu.'),
     p('Toward time alone with my own thoughts.', 'Kepada masa seorang dengan pemikiran sendiri.', 'You want time alone with your thoughts.', 'Anda mahu masa seorang dengan pemikiran sendiri.'),
   ]),
-  m('MBT-EI-03', 'EI', 'thinking-patterns', 'real-behaviour', 'learning', 'How a new idea becomes clear.', 'A new idea is only half clear. What helps it settle?', 'Satu idea baharu baru separuh jelas. Apa yang membantunya menjadi tetap?', [
-    p('Saying it to someone while it is still forming.', 'Mengatakannya kepada seseorang semasa ia masih terbentuk.', 'Saying an idea while it forms helps it settle.', 'Mengatakan idea semasa ia terbentuk membantunya menjadi tetap.'),
-    p('A short conversation, then time to redo it in my head.', 'Perbualan pendek, kemudian masa untuk ulang dalam kepala.', 'A short conversation, then a private redo, helps.', 'Perbualan pendek, kemudian ulang dalam kepala, membantu.'),
-    p('Working it out alone, then checking one part with someone.', 'Selesaikan sendiri, kemudian semak satu bahagian dengan seseorang.', 'You work it out alone, then check one part.', 'Anda selesaikan sendiri, kemudian semak satu bahagian.'),
-    p('Staying with it quietly until it is clear to me.', 'Kekal dengannya secara senyap sampai ia jelas bagi saya.', 'You stay with an idea quietly until it is clear.', 'Anda kekal dengan idea secara senyap sampai jelas.'),
+  m('MBT-EI-03', 'EI', 'thinking-patterns', 'real-behaviour', 'learning', 'How a new idea becomes clear.', 'A new idea still isn\'t clear. What helps you understand it?', 'Satu idea baru masih kabur. Apa yang tolong anda faham?', [
+    p('I explain it to someone while I\'m still figuring it out.', 'Saya terangkan pada seseorang semasa saya masih tengah fikir.', 'You understand an idea by explaining it while it is still forming.', 'Anda faham idea dengan menerangkannya semasa masih tengah fikir.'),
+    p('I talk about it briefly, then go over it again on my own.', 'Saya cerita sekejap, lepas itu saya fikir balik sendiri.', 'A short conversation, then thinking it through alone, helps.', 'Perbualan sekejap, kemudian fikir sendiri, membantu.'),
+    p('I think it through on my own, then I check one part with someone.', 'Saya fikir sendiri dulu, kemudian saya tanya seseorang pasal satu bahagian.', 'You think it through alone, then check one part.', 'Anda fikir sendiri dulu, kemudian semak satu bahagian.'),
+    p('I stay with it on my own until it makes sense.', 'Saya fikir seorang diri sampai saya faham.', 'You stay with an idea alone until it makes sense.', 'Anda fikir seorang diri sampai faham.'),
   ]),
   m('MBT-EI-04', 'EI', 'thinking-patterns', 'self-awareness', 'social', 'How you notice your energy in a long social day.', 'After a long day with other people, what do you usually want?', 'Selepas sehari yang panjang dengan orang lain, apa yang anda biasanya mahu?', [
     p('More conversation. I am still switched on.', 'Lebih banyak perbualan. Saya masih bertenaga.', 'More conversation still fits after a long social day.', 'Lebih banyak perbualan masih sesuai selepas hari sosial yang panjang.'),
-    p('A little more company before I wind down.', 'Sedikit lagi teman sebelum saya bertenang.', 'A little more company, then winding down, fits.', 'Sedikit lagi teman, kemudian bertenang, sesuai.'),
-    p('Quiet first, and company again only if I recover.', 'Senyap dahulu, dan teman semula hanya jika saya pulih.', 'Quiet comes first, company only after you recover.', 'Senyap dahulu, teman hanya selepas anda pulih.'),
+    p('A little more company before I wind down.', 'Nak ada orang sikit lagi sebelum saya rehat.', 'A little more company, then winding down, fits.', 'Ada orang sikit lagi, kemudian rehat, sesuai.'),
+    p('Quiet first, and company again only if I recover.', 'Senyap dulu, dan jumpa orang semula hanya bila saya dah okay.', 'Quiet comes first, company only after you recover.', 'Senyap dulu, jumpa orang semula hanya selepas anda dah okay.'),
     p('To be alone and let the day fade.', 'Untuk bersendirian dan biarkan hari itu reda.', 'You want to be alone and let the day fade.', 'Anda mahu bersendirian dan biarkan hari itu reda.'),
   ]),
   m('MBT-EI-05', 'EI', 'thinking-patterns', 'decision-making', 'decision', 'How a personal decision gets made.', 'You are making a personal decision. What helps most?', 'Anda membuat keputusan peribadi. Apa yang paling membantu?', [
@@ -58,7 +58,7 @@ export const MBTI_DRAFTS = [
   m('MBT-EI-06', 'EI', 'thinking-patterns', 'natural-preference', 'friends', 'How you enjoy a good piece of news.', 'Something good happens to you. What do you want to do with it?', 'Sesuatu yang baik berlaku kepada anda. Apa yang anda mahu buat dengannya?', [
     p('Tell someone immediately.', 'Beritahu seseorang dengan segera.', 'You want to tell someone immediately.', 'Anda mahu beritahu seseorang dengan segera.'),
     p('Tell someone soon, after I enjoy it for a minute.', 'Beritahu seseorang tidak lama lagi, selepas saya nikmati sekejap.', 'You enjoy it briefly, then tell someone.', 'Anda nikmati sekejap, kemudian beritahu seseorang.'),
-    p('Sit with it, and mention it later.', 'Duduk dengannya, dan sebut kemudian.', 'You sit with good news and mention it later.', 'Anda duduk dengan berita baik dan sebut kemudian.'),
+    p('Sit with it, and mention it later.', 'Simpan dulu, baru cerita kemudian.', 'You keep good news to yourself for a while, then mention it.', 'Anda simpan berita baik dulu, baru cerita kemudian.'),
     p('Keep it to myself and enjoy it quietly.', 'Simpan sendiri dan nikmati secara senyap.', 'You keep good news private.', 'Anda simpan berita baik secara sendiri.'),
   ]),
   m('MBT-EI-07', 'EI', 'thinking-patterns', 'real-behaviour', 'change', 'How you process an unexpected change.', 'An unexpected change lands in your week. How do you take it in?', 'Perubahan yang tidak dijangka masuk ke minggu anda. Bagaimana anda menerimanya?', [
@@ -81,7 +81,7 @@ export const MBTI_DRAFTS = [
   ]),
   m('MBT-EI-10', 'EI', 'thinking-patterns', 'real-behaviour', 'goals', 'How you check a goal before you commit.', 'You are close to committing to a goal. How do you check it?', 'Anda hampir komited pada satu matlamat. Bagaimana anda menyemaknya?', [
     p('I talk it through with more than one person.', 'Saya bincang dengan lebih daripada seorang.', 'You check a goal by talking with more than one person.', 'Anda semak matlamat dengan berbincang dengan lebih daripada seorang.'),
-    p('I talk it through once, then sit with their reaction.', 'Saya bincang sekali, kemudian duduk dengan reaksi mereka.', 'You talk once, then sit with the reaction.', 'Anda bincang sekali, kemudian duduk dengan reaksi.'),
+    p('I talk it through once, then sit with their reaction.', 'Saya bincang sekali, kemudian fikir pasal reaksi mereka.', 'You talk once, then think about their reaction.', 'Anda bincang sekali, kemudian fikir pasal reaksi mereka.'),
     p('I decide what I think, then ask one person afterwards.', 'Saya putuskan apa yang saya fikir, kemudian tanya seorang selepas itu.', 'You decide what you think, then ask one person.', 'Anda putuskan apa yang anda fikir, kemudian tanya seorang.'),
     p('I check it entirely against my own thinking.', 'Saya semak sepenuhnya dengan pemikiran sendiri.', 'You check it entirely against your own thinking.', 'Anda semak sepenuhnya dengan pemikiran sendiri.'),
   ]),
@@ -211,7 +211,7 @@ export const MBTI_DRAFTS = [
     p('A starting point, and freedom to change it.', 'Titik mula, dan kebebasan untuk mengubahnya.', 'You want a starting point and freedom to change it.', 'Anda mahu titik mula dan kebebasan untuk mengubahnya.'),
     p('No plan. I want to see what I feel like doing.', 'Tiada rancangan. Saya mahu lihat apa yang saya rasa mahu buat.', 'You want no plan and room to see what you feel like doing.', 'Anda mahu tiada rancangan dan ruang untuk lihat apa yang mahu dibuat.'),
   ]),
-  m('MBT-JP-02', 'JP', 'decision-making', 'real-behaviour', 'decision', 'How you close an ordinary decision.', 'An ordinary decision has waited long enough. What do you do?', 'Satu keputusan biasa sudah menunggu cukup lama. Apa yang anda buat?', [
+  m('MBT-JP-02', 'JP', 'decision-making', 'real-behaviour', 'decision', 'How you finish a small decision that has been waiting.', 'A small decision has been waiting. What do you do?', 'Satu keputusan kecil dah lama tergantung. Apa yang anda buat?', [
     p('I decide and move on.', 'Saya putuskan dan teruskan.', 'You decide and move on.', 'Anda putuskan dan teruskan.'),
     p('I decide, but I leave a small door open.', 'Saya putuskan, tetapi saya tinggalkan pintu kecil terbuka.', 'You decide and leave a small door open.', 'Anda putuskan dan tinggalkan pintu kecil terbuka.'),
     p('I narrow it, and I keep one alternative alive.', 'Saya kecilkan pilihan, dan saya kekalkan satu alternatif.', 'You narrow it and keep one alternative alive.', 'Anda kecilkan pilihan dan kekalkan satu alternatif.'),
@@ -244,14 +244,14 @@ export const MBTI_DRAFTS = [
   m('MBT-JP-07', 'JP', 'decision-making', 'self-awareness', 'personal', 'How you feel about unfinished tasks.', 'Several small tasks are unfinished. What is that like for you?', 'Beberapa tugas kecil belum selesai. Bagaimana rasanya bagi anda?', [
     p('Uncomfortable. I want them closed.', 'Tidak selesa. Saya mahu ia ditutup.', 'Unfinished tasks feel uncomfortable until they are closed.', 'Tugas yang belum selesai terasa tidak selesa sampai ditutup.'),
     p('A little restless until the important ones are done.', 'Sedikit tidak tenang sampai yang penting siap.', 'You are restless until the important ones are done.', 'Anda tidak tenang sampai yang penting siap.'),
-    p('Fine, if I know I can return to them.', 'Baik, jika saya tahu saya boleh kembali kepadanya.', 'Unfinished tasks are fine if you can return.', 'Tugas belum selesai baik jika anda boleh kembali.'),
+    p('Fine, if I know I can return to them.', 'Boleh, asalkan saya tahu saya boleh sambung semula.', 'Unfinished tasks are fine if you know you can come back to them.', 'Kerja yang belum selesai boleh, asalkan anda tahu boleh sambung semula.'),
     p('Normal. I often keep several things open.', 'Biasa. Saya sering kekalkan beberapa perkara terbuka.', 'Keeping several things open feels normal.', 'Mengekalkan beberapa perkara terbuka terasa biasa.'),
   ]),
-  m('MBT-JP-08', 'JP', 'decision-making', 'natural-preference', 'family', 'How you like family arrangements.', 'How do you like family arrangements to work?', 'Bagaimana anda suka susunan keluarga berfungsi?', [
-    p('Agreed ahead of time.', 'Dipersetujui lebih awal.', 'You like family arrangements agreed ahead of time.', 'Anda suka susunan keluarga dipersetujui lebih awal.'),
-    p('Mostly agreed, with a little room to shift.', 'Kebanyakannya dipersetujui, dengan sedikit ruang untuk beralih.', 'Mostly agreed, with a little room, fits you.', 'Kebanyakannya dipersetujui, dengan sedikit ruang, sesuai dengan anda.'),
-    p('A shared intention, with the timing left open.', 'Niat bersama, dengan masa dibiarkan terbuka.', 'A shared intention and open timing fit you.', 'Niat bersama dan masa terbuka sesuai dengan anda.'),
-    p('Worked out when everyone is actually there.', 'Diuruskan apabila semua orang benar-benar ada.', 'You like arrangements worked out when everyone is there.', 'Anda suka susunan diuruskan apabila semua orang ada.'),
+  m('MBT-JP-08', 'JP', 'decision-making', 'natural-preference', 'family', 'How you like a family plan to be arranged.', 'Your family is planning something together. How do you like to arrange it?', 'Keluarga anda nak rancang sesuatu bersama. Macam mana anda suka ia dibuat?', [
+    p('Agree on the plan before the day comes.', 'Saya suka semuanya dah dipersetujui sebelum hari itu.', 'You like the plan agreed before the day.', 'Anda suka rancangan dipersetujui sebelum hari itu.'),
+    p('Agree on most of it, and leave a little room to change.', 'Saya suka kebanyakannya dah dipersetujui, tapi masih ada ruang untuk ubah.', 'You like most of it agreed, with room to change.', 'Anda suka kebanyakannya dipersetujui, dengan ruang untuk ubah.'),
+    p('Agree on the general idea, and sort out the timing later.', 'Saya suka kita setuju dengan ideanya dulu. Masa boleh susun kemudian.', 'You like the idea agreed and the timing left open.', 'Anda suka idea dipersetujui dulu, masa disusun kemudian.'),
+    p('Decide when everyone is actually together.', 'Saya suka buat keputusan bila semua orang dah berkumpul.', 'You like deciding when everyone is actually there.', 'Anda suka buat keputusan bila semua orang dah ada.'),
   ]),
   m('MBT-JP-09', 'JP', 'decision-making', 'changing-mind', 'goals', 'How you treat a goal as the months pass.', 'As months pass, what usually happens to a goal you set?', 'Apabila bulan berlalu, apa yang biasanya berlaku kepada matlamat yang anda tetapkan?', [
     p('I keep the original shape and the deadline.', 'Saya kekalkan bentuk asal dan tarikh akhirnya.', 'You keep the original shape and the deadline.', 'Anda kekalkan bentuk asal dan tarikh akhir.'),

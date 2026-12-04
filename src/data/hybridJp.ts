@@ -11,12 +11,12 @@ export const HYBRID_JP = [
   hy(
     'HYB-JP-01', 'JP', GR, 'decision-making', 'natural-preference', 'free-time',
     'Weekend plans: decide from belief or from curiosity, early or while options stay open.',
-    'When making weekend plans, what feels most like you?',
-    'Apabila merancang hujung minggu, apa yang paling dekat dengan diri anda?',
-    ['I decide early what I believe is worth doing, and I protect that time.', 'Saya putuskan awal apa yang saya percaya berbaloi, dan saya lindungi masa itu.', 'personal-conviction', 'You decide early what is worth doing and protect that time.', 'Anda putuskan awal apa yang berbaloi dan lindungi masa itu.'],
-    ['I keep the weekend open until I know what I actually want to stand behind.', 'Saya biarkan hujung minggu terbuka sampai saya tahu apa yang saya benar-benar mahu pertahankan.', 'personal-conviction', 'You keep the weekend open until you know what you want to stand behind.', 'Anda biarkan hujung minggu terbuka sampai anda tahu apa yang mahu dipertahankan.'],
-    ['I set aside time for the thing I am curious about.', 'Saya ketepikan masa untuk perkara yang saya ingin tahu.', 'curiosity', 'You set aside time for the thing you are curious about.', 'Anda ketepikan masa untuk perkara yang anda ingin tahu.'],
-    ['I follow the curiosity and see where the weekend goes.', 'Saya ikut rasa ingin tahu dan lihat ke mana hujung minggu itu pergi.', 'curiosity', 'You follow curiosity and see where the weekend goes.', 'Anda ikut rasa ingin tahu dan lihat ke mana hujung minggu pergi.'],
+    'You\'re thinking about your weekend. What do you usually do?',
+    'Anda tengah fikir nak buat apa hujung minggu ni. Biasanya anda buat apa?',
+    ['I decide early what I believe is worth doing, and I keep that time.', 'Saya tentukan awal apa yang saya rasa berbaloi, dan saya simpan masa itu.', 'personal-conviction', 'You decide early what you believe is worth doing and you protect the time.', 'Anda tentukan awal apa yang berbaloi dan anda jaga masa itu.'],
+    ['I leave it open until I know what I actually want to stand for.', 'Saya biarkan dulu sampai saya tahu apa yang saya betul-betul nak pegang.', 'personal-conviction', 'You wait until you know what you want to stand for.', 'Anda tunggu sampai tahu apa yang anda nak pegang.'],
+    ['I set aside time for a question I think is worth understanding.', 'Saya luangkan masa untuk soalan yang saya rasa berbaloi untuk difahami.', 'curiosity', 'You schedule time for a question you think is worth understanding.', 'Anda luangkan masa untuk soalan yang anda rasa berbaloi difahami.'],
+    ['I follow what I\'m curious about, even if I look unsure while I\'m figuring it out.', 'Saya ikut apa yang saya minat, walaupun saya nampak belum pasti semasa mencarinya.', 'curiosity', 'You follow curiosity and you\'re willing to look unsure while you do.', 'Anda ikut minat, dan anda sanggup nampak belum pasti semasa buat.'],
   ),
   hy(
     'HYB-JP-02', 'JP', GH, 'responsibility', 'natural-preference', 'commitment',

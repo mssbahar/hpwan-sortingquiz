@@ -3,6 +3,7 @@ import { AmbienceProvider } from './hooks/useAmbience.tsx'
 import { QuizProvider } from './hooks/useQuiz.tsx'
 import { I18nProvider } from './i18n/I18nProvider.tsx'
 import { CombinedResultPage } from './pages/CombinedResultPage.tsx'
+import { ExamplesPage } from './pages/ExamplesPage.tsx'
 import { HouseResultPage } from './pages/HouseResultPage.tsx'
 import { HouseRevealPage } from './pages/HouseRevealPage.tsx'
 import { InstructionsPage } from './pages/InstructionsPage.tsx'
@@ -19,6 +20,7 @@ function AnimatedRoutes() {
       <Route path="/sorting" element={<HouseRevealPage />} />
       <Route path="/house" element={<HouseResultPage />} />
       <Route path="/mirror" element={<MbtiRevealPage />} />
+      <Route path="/examples" element={<ExamplesPage />} />
       <Route path="/result" element={<CombinedResultPage />} />
     </Routes>
   )

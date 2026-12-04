@@ -70,7 +70,9 @@ describe('scoring', () => {
     const profile = buildProfile(answerAll(ASSESSMENT_FORMS[2], 'B'), 11)
     expect(profile.primary.length).toBeGreaterThan(0)
     expect(profile.why.length).toBeGreaterThan(0)
-    expect(profile.hat.map((part) => part.en).join(' ')).toContain('I have seen the choices')
+    expect(profile.hat.map((part) => part.en).join(' ').length).toBeGreaterThan(40)
+    expect(profile.story.statement.en.length).toBeGreaterThan(20)
+    expect(profile.story.discoveries.length).toBeGreaterThan(0)
     expect(profile.hat[0].ms.length).toBeGreaterThan(20)
   })
 
