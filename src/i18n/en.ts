@@ -75,8 +75,6 @@ export const en = {
     familiar: 'Things that might sound familiar',
     nature: 'Your Hogwarts nature',
     mind: 'How your mind works',
-    examples: 'Example results',
-    examplesLede: 'Saved 25-question attempts, including mixed and close results. Language can be switched on the result.',
     combined: 'Your combined personality',
     strengths: 'Your strengths',
     blind: 'Your potential blind spots',
