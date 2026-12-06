@@ -1,89 +1,149 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { ASSESSMENT_FORMS } from '../src/data/assessmentForms.ts'
-import { AUDIT_NOTES, ALL_QUESTIONS, HOUSE_QUESTIONS, HYBRID_QUESTIONS, MBTI_QUESTIONS, COMPARISON_QUESTIONS } from '../src/data/questionBank.ts'
+import { ASSESSMENT_FORMS, QUESTIONS, questionById } from '../src/data/questionBank.ts'
 import { HOUSE_IDS, type HouseId } from '../src/types.ts'
-import { MBTI_AXES } from '../src/types/assessment.ts'
-import { emptyScores } from '../src/utils/tally.ts'
+import type { HouseScores } from '../src/types/assessment.ts'
 
-describe('question bank', () => {
-  it('contains the full bilingual bank', () => {
-    expect(HOUSE_QUESTIONS).toHaveLength(40)
-    expect(HYBRID_QUESTIONS).toHaveLength(60)
-    expect(MBTI_QUESTIONS).toHaveLength(40)
-    expect(COMPARISON_QUESTIONS).toHaveLength(24)
-    expect(ALL_QUESTIONS).toHaveLength(164)
-    expect(new Set(ALL_QUESTIONS.map((question) => question.id)).size).toBe(164)
-    expect(AUDIT_NOTES).toHaveLength(164)
+interface ParsedOption {
+  letter: string
+  en: string
+  ms: string
+  house: HouseScores
+  comparison?: number
+  tags: string[]
+}
+
+interface ParsedQuestion {
+  id: string
+  en: string
+  ms: string
+  options: ParsedOption[]
+}
+
+function empty(): HouseScores {
+  return { G: 0, R: 0, H: 0, S: 0 }
+}
+
+function parseScore(cell: string): { house: HouseScores; comparison?: number } {
+  const text = cell.trim()
+  if (text === '0') return { house: empty() }
+  const comparison = text.match(/^([+-][12]) \(([GRHS])\/([GRHS])\)$/)
+  if (comparison) return { house: empty(), comparison: Number(comparison[1]) }
+  const house = empty()
+  for (const part of text.split('+').map((item) => item.trim())) {
+    const match = part.match(/^([GRHS])(\d+)$/)
+    if (!match) throw new Error(`Bad score ${text}`)
+    house[match[1] as HouseId] = Number(match[2])
+  }
+  return { house }
+}
+
+function parseBank(markdown: string): ParsedQuestion[] {
+  const questions: ParsedQuestion[] = []
+  for (const block of markdown.split(/\n(?=### V5-)/)) {
+    const id = block.match(/^### (V5-[A-Z]+-\d+)/)?.[1]
+    if (!id) continue
+    const en = block.match(/\*\*EN:\*\* (.+)/)?.[1]
+    const ms = block.match(/\*\*BM:\*\* (.+)/)?.[1]
+    if (!en || !ms) throw new Error(`Missing stem ${id}`)
+    const options: ParsedOption[] = []
+    for (const line of block.split('\n')) {
+      if (!line.startsWith('| ') || line.includes('---') || line.includes('English')) continue
+      const cells = line.split('|').slice(1, -1).map((cell) => cell.trim())
+      if (cells.length !== 5) throw new Error(`${id} table ${line}`)
+      const score = parseScore(cells[3])
+      options.push({
+        letter: cells[0],
+        en: cells[1],
+        ms: cells[2],
+        house: score.house,
+        comparison: score.comparison,
+        tags: cells[4].split(',').map((tag) => tag.trim().replace(/\.\s+/g, '.')).filter(Boolean),
+      })
+    }
+    questions.push({ id, en, ms, options })
+  }
+  return questions
+}
+
+function tokens(text: string): Set<string> {
+  return new Set(text.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((word) => word.length > 3))
+}
+
+function jaccard(left: Set<string>, right: Set<string>): number {
+  let shared = 0
+  for (const token of left) if (right.has(token)) shared += 1
+  const union = left.size + right.size - shared
+  return union === 0 ? 0 : shared / union
+}
+
+describe('V5 question bank', () => {
+  const markdown = parseBank(readFileSync('docs/sorting-v5-questions.md', 'utf8'))
+
+  it('matches the approved Markdown wording, scores and tags', () => {
+    expect(QUESTIONS).toHaveLength(144)
+    expect(markdown).toHaveLength(144)
+    expect(QUESTIONS.reduce((sum, question) => sum + question.options.length, 0)).toBe(576)
+    for (const source of markdown) {
+      const live = questionById(source.id)
+      expect(live.stem.en).toBe(source.en)
+      expect(live.stem.ms).toBe(source.ms)
+      expect(live.options).toHaveLength(4)
+      source.options.forEach((option, index) => {
+        const liveOption = live.options[index]
+        expect(liveOption.id).toBe(`${source.id}-${option.letter}`)
+        expect(liveOption.text.en).toBe(option.en)
+        expect(liveOption.text.ms).toBe(option.ms)
+        expect(liveOption.house).toEqual(option.house)
+        expect(liveOption.comparison).toBe(option.comparison)
+        expect(liveOption.evidence.map((item) => item.traitId).sort()).toEqual([...option.tags].sort())
+        expect(liveOption.evidence.every((item) => item.fact.en === option.en && item.fact.ms === option.ms)).toBe(true)
+      })
+    }
   })
 
-  it('gives every question four translated answers', () => {
-    for (const question of ALL_QUESTIONS) {
-      expect(question.answers).toHaveLength(4)
-      expect(question.text.en.length).toBeGreaterThan(10)
-      expect(question.text.ms.length).toBeGreaterThan(10)
-      expect(new Set(question.answers.map((answer) => answer.id))).toEqual(new Set(['A', 'B', 'C', 'D']))
-      for (const answer of question.answers) {
-        expect(answer.text.en.length).toBeGreaterThan(0)
-        expect(answer.text.ms.length).toBeGreaterThan(0)
-        expect(answer.evidence.en.length).toBeGreaterThan(0)
-        expect(answer.evidence.ms.length).toBeGreaterThan(0)
-      }
-    }
-  })
-
-  it('balances house-only opportunities and hybrid splits', () => {
-    for (const question of HOUSE_QUESTIONS) {
-      const totals = emptyScores()
-      for (const answer of question.answers) {
-        expect(HOUSE_IDS.reduce((sum, house) => sum + answer.houseScores[house], 0)).toBe(4)
-        for (const house of HOUSE_IDS) totals[house] += answer.houseScores[house]
-      }
-      expect(totals).toEqual({ G: 4, R: 4, H: 4, S: 4 })
-    }
-    for (const question of HYBRID_QUESTIONS) {
-      const poles = question.answers.map((answer) => answer.mbtiScore)
-      expect(poles.filter((score) => score === 1)).toHaveLength(2)
-      expect(poles.filter((score) => score === -1)).toHaveLength(2)
-      expect(question.answers[0].houseScores).toEqual(question.answers[1].houseScores)
-      expect(question.answers[2].houseScores).toEqual(question.answers[3].houseScores)
-    }
-  })
-
-  it('covers every MBTI axis and house pair', () => {
-    for (const axis of MBTI_AXES) {
-      expect(HYBRID_QUESTIONS.filter((question) => question.axis === axis)).toHaveLength(15)
-      expect(MBTI_QUESTIONS.filter((question) => question.axis === axis)).toHaveLength(10)
-    }
-    const pairs = ['GR', 'GH', 'GS', 'RH', 'RS', 'HS']
-    for (const pair of pairs) {
-      expect(COMPARISON_QUESTIONS.filter((question) => question.pair.join('') === pair)).toHaveLength(4)
-    }
-    for (const question of MBTI_QUESTIONS) {
-      expect(question.answers.map((answer) => answer.mbtiScore)).toEqual([2, 1, -1, -2])
-    }
-  })
-
-  it('prepares balanced 23-question forms', () => {
-    expect(ASSESSMENT_FORMS.length).toBeGreaterThanOrEqual(4)
-    for (const form of ASSESSMENT_FORMS) {
-      expect(form.questionIds).toHaveLength(23)
-      expect(new Set(form.questionIds).size).toBe(23)
-      expect(form.houseIds).toHaveLength(7)
-      expect(form.hybridIds).toHaveLength(12)
-      expect(form.mbtiIds).toHaveLength(4)
-      const totals = emptyScores()
-      for (const id of [...form.houseIds, ...form.hybridIds]) {
-        const question = ALL_QUESTIONS.find((item) => item.id === id)
-        if (!question || (question.type !== 'house' && question.type !== 'hybrid')) throw new Error(id)
-        for (const answer of question.answers) {
-          for (const house of HOUSE_IDS) totals[house as HouseId] += answer.houseScores[house]
+  it('keeps House points off expression and comparison items', () => {
+    for (const question of QUESTIONS) {
+      expect(question.stem.en + question.stem.ms).not.toMatch(/\bMBTI\b|ENFJ|introvert|extrovert/i)
+      if (question.kind === 'house') {
+        for (const house of HOUSE_IDS) {
+          expect(question.options.reduce((sum, option) => sum + option.house[house], 0)).toBe(4)
+        }
+      } else {
+        for (const option of question.options) {
+          expect(HOUSE_IDS.every((house) => option.house[house] === 0)).toBe(true)
         }
       }
-      expect(totals).toEqual({ G: 76, R: 76, H: 76, S: 76 })
-      for (const axis of MBTI_AXES) {
-        expect(form.hybridIds.filter((id) => HYBRID_QUESTIONS.find((question) => question.id === id)?.axis === axis)).toHaveLength(3)
-        expect(form.mbtiIds.filter((id) => MBTI_QUESTIONS.find((question) => question.id === id)?.axis === axis)).toHaveLength(1)
+      if (question.kind === 'comparison') {
+        expect(question.options.map((option) => option.comparison).sort((a, b) => (a ?? 0) - (b ?? 0))).toEqual([-2, -1, 1, 2])
       }
     }
+  })
+
+  it('gives every form the same House-score opportunities', () => {
+    const signatures = ASSESSMENT_FORMS.map((form) => {
+      const magnitudes: Record<HouseId, number[]> = { G: [], R: [], H: [], S: [] }
+      const contexts = new Map<string, number>()
+      let overlap = 0
+      const questions = form.questionIds.map((id) => questionById(id))
+      for (let index = 0; index < questions.length; index += 1) {
+        for (let other = index + 1; other < questions.length; other += 1) {
+          overlap = Math.max(overlap, jaccard(tokens(questions[index].stem.en), tokens(questions[other].stem.en)))
+        }
+      }
+      expect(overlap).toBeLessThan(0.85)
+      for (const question of questions) {
+        if (question.kind !== 'house') continue
+        contexts.set(question.context, (contexts.get(question.context) ?? 0) + 1)
+        for (const house of HOUSE_IDS) magnitudes[house].push(...question.options.map((option) => option.house[house]))
+      }
+      expect(contexts.size).toBeGreaterThanOrEqual(3)
+      for (const count of contexts.values()) expect(count).toBeLessThanOrEqual(4)
+      for (const house of HOUSE_IDS) magnitudes[house].sort((left, right) => left - right)
+      const signature = HOUSE_IDS.map((house) => magnitudes[house].join(',')).join('|')
+      expect(new Set(signature.split('|')).size).toBe(1)
+      return signature
+    })
+    expect(new Set(signatures).size).toBe(1)
   })
 })

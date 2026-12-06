@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { HOUSES, houseList } from '../data/houses.ts'
 import { useI18n } from '../i18n/I18nProvider.tsx'
 import { useQuiz } from '../hooks/useQuiz.tsx'
-import { line, type PersonalityProfile } from '../utils/personalityAnalysis.ts'
+import { line, type PersonalityProfile } from '../utils/portrait.ts'
 import { downloadBlob, renderResultCard } from '../utils/resultCard.ts'
 
 export function ResultActions({ profile }: { profile: PersonalityProfile }) {
@@ -13,8 +13,9 @@ export function ResultActions({ profile }: { profile: PersonalityProfile }) {
   const navigate = useNavigate()
   const [confirming, setConfirming] = useState(false)
   const [notice, setNotice] = useState('')
-  const title = profile.primary.length > 1 ? houseList(profile.primary) : HOUSES[profile.primary[0]].name
-  const archetype = line(lang, profile.archetype)
+  const lead = profile.primary[0]
+  const title = profile.primary.length > 1 ? houseList(profile.primary) : lead ? HOUSES[lead].name : ''
+  const descriptor = profile.title ? line(lang, profile.title) : ''
 
   async function cardBlob() {
     return renderResultCard({ t, lang, profile, origin: window.location.origin })
@@ -28,7 +29,7 @@ export function ResultActions({ profile }: { profile: PersonalityProfile }) {
   async function shareResult() {
     const blob = await cardBlob()
     const file = new File([blob], 'sorting-ceremony.png', { type: 'image/png' })
-    const text = `${t.result.shareText(title, archetype)} ${window.location.origin}`
+    const text = `${t.result.shareText(title, descriptor)} ${window.location.origin}`
     const payload = { title: t.title, text, files: [file] }
     if (navigator.canShare?.(payload)) {
       await navigator.share(payload)

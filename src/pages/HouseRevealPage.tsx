@@ -44,7 +44,7 @@ export function HouseRevealPage() {
 
   if (!attempt) return <Navigate to="/" replace />
   if (!isComplete(attempt)) return <Navigate to="/quiz" replace />
-  if (attempt.revealStage === 'house' || attempt.revealStage === 'mbti-reveal' || attempt.revealStage === 'combined') {
+  if (attempt.revealStage === 'combined') {
     return <Navigate to="/result" replace />
   }
 

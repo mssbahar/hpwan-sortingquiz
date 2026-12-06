@@ -8,6 +8,7 @@ import { useQuiz } from '../hooks/useQuiz.tsx'
 import { useI18n } from '../i18n/I18nProvider.tsx'
 import { sceneForQuestion } from '../utils/scenes.ts'
 import { isComplete, visibleSlots } from '../utils/storage.ts'
+import { CORE_SLOT_COUNT } from '../data/scoringConfig.ts'
 import type { AnswerId } from '../types.ts'
 
 export function QuizPage() {
@@ -19,21 +20,20 @@ export function QuizPage() {
 
   if (!attempt || attempt.revealStage !== 'quiz') {
     if (attempt?.revealStage === 'house-reveal') return <Navigate to="/sorting" replace />
-    if (attempt?.revealStage === 'house') return <Navigate to="/house" replace />
-    if (attempt?.revealStage === 'mbti-reveal') return <Navigate to="/mirror" replace />
     if (attempt?.revealStage === 'combined') return <Navigate to="/result" replace />
     return <Navigate to="/" replace />
   }
 
   const current = attempt
-  const questionId = current.coreOrder[current.index] ?? current.adaptive[current.index - 23]?.id
-  if (!questionId) return <Navigate to="/" replace />
+  const slotId = current.index < CORE_SLOT_COUNT ? current.coreOrder[current.index] : current.adaptive[current.index - CORE_SLOT_COUNT]?.id
+  if (!slotId) return <Navigate to="/" replace />
+  const questionId: string = slotId
   const question = questionById(questionId)
   const selected = current.selections[questionId]
   const answered = visibleSlots(current).filter((id) => current.selections[id]).length
   const percent = Math.round((answered / 25) * 100)
   const last = current.index === 24
-  const order = current.answerOrder[questionId] ?? question.answers.map((answer) => answer.id)
+  const order = current.answerOrder[questionId] ?? question.options.map((answer) => answer.id)
 
   function choose(answerId: AnswerId) {
     if (selected !== answerId) chime('select')
@@ -64,17 +64,17 @@ export function QuizPage() {
           <span style={{ width: `${percent}%` }} />
         </div>
         <img className="scene-card" src={JOURNEY_ART[sceneForQuestion(current.index)]} alt="" />
-        {current.index >= 23 ? <p className="hint">{t.quiz.adaptive}</p> : null}
+        {current.index >= CORE_SLOT_COUNT ? <p className="hint">{t.quiz.adaptive}</p> : null}
           <motion.div
             key={questionId}
             initial={reduce ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: reduce ? 0 : 0.25 }}
           >
-            <h1 className="question">{question.text[lang]}</h1>
-            <div className="answers" role="radiogroup" aria-label={question.text[lang]}>
+            <h1 className="question">{question.stem[lang]}</h1>
+            <div className="answers" role="radiogroup" aria-label={question.stem[lang]}>
               {order.map((answerId) => {
-                const answer = question.answers.find((item) => item.id === answerId)
+                const answer = question.options.find((item) => item.id === answerId)
                 if (!answer) return null
                 const isSelected = selected === answer.id
                 return (

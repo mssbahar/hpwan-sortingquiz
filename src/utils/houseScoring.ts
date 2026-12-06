@@ -1,39 +1,38 @@
-import { CLOSE_HOUSE_RATIO } from '../data/scoringConfig.ts'
+import { CLOSE_HOUSE_RATIO, HOUSE_POINTS_PER_ANSWER } from '../data/scoringConfig.ts'
 import { questionById } from '../data/questionBank.ts'
-import { HOUSE_IDS, type AnswerId, type HouseId } from '../types.ts'
+import { HOUSE_IDS, type HouseId } from '../types.ts'
 import type { HouseScores } from '../types/assessment.ts'
-import { addScores, emptyScores, housesAt, leadingScore, scoreTotal } from './tally.ts'
+import { buildLedger, motiveRecords } from './evidence.ts'
+import { emptyScores, housesAt, leadingScore, scoreTotal } from './tally.ts'
 
 export interface HouseBreakdown {
   scores: HouseScores
+  allocated: number
   total: number
   answered: number
 }
 
-export function isGeneralHouseQuestion(id: string): boolean {
-  const question = questionById(id)
-  return question.type === 'house' || question.type === 'hybrid'
-}
-
-export function scoreHouse(selections: Readonly<Record<string, AnswerId>>): HouseBreakdown {
+export function scoreHouse(selections: Readonly<Record<string, string>>): HouseBreakdown {
   const scores = emptyScores()
   let answered = 0
-  for (const [id, answerId] of Object.entries(selections)) {
-    if (!answerId) continue
+  for (const [id, optionId] of Object.entries(selections)) {
+    if (!optionId) continue
     const question = questionById(id)
-    if (question.type !== 'house' && question.type !== 'hybrid') continue
-    const answer = question.answers.find((item) => item.id === answerId)
-    if (!answer) continue
-    addScores(scores, answer.houseScores)
+    if (question.kind !== 'house') continue
+    const option = question.options.find((item) => item.id === optionId)
+    if (!option) continue
+    for (const house of HOUSE_IDS) scores[house] += option.house[house]
     answered += 1
   }
-  return { scores, total: scoreTotal(scores), answered }
+  const allocated = HOUSE_POINTS_PER_ANSWER * answered
+  return { scores, allocated, total: scoreTotal(scores), answered }
 }
 
 export function closeHouses(breakdown: HouseBreakdown): HouseId[] {
-  if (breakdown.total <= 0) return []
+  if (breakdown.allocated <= 0) return []
   const lead = leadingScore(breakdown.scores)
-  return HOUSE_IDS.filter((house) => (lead - breakdown.scores[house]) * 10 <= breakdown.total * CLOSE_HOUSE_RATIO * 10)
+  const limit = breakdown.allocated * CLOSE_HOUSE_RATIO
+  return HOUSE_IDS.filter((house) => lead - breakdown.scores[house] <= limit)
 }
 
 export function largestRemainder(scores: HouseScores, total: number, seed: number): Record<HouseId, number> {
@@ -64,9 +63,16 @@ export function primaryHouses(scores: HouseScores): HouseId[] {
   return housesAt(scores, leadingScore(scores))
 }
 
-export function secondaryHouses(scores: HouseScores, primary: readonly HouseId[]): HouseId[] {
+/** A secondary House needs a unique second raw score and two supporting answers in different contexts. */
+export function secondaryHouse(selections: Readonly<Record<string, string>>, scores: HouseScores, primary: readonly HouseId[]): HouseId | null {
   const rest = HOUSE_IDS.filter((house) => !primary.includes(house))
-  if (rest.length === 0) return []
+  if (rest.length === 0) return null
   const top = Math.max(...rest.map((house) => scores[house]))
-  return rest.filter((house) => scores[house] === top)
+  const tied = rest.filter((house) => scores[house] === top)
+  if (tied.length !== 1 || top <= 0) return null
+  const house = tied[0]
+  const supports = motiveRecords(buildLedger(selections)).find((record) => record.house === house)?.supports ?? []
+  const contexts = new Set(supports.map((item) => item.context))
+  if (supports.length < 2 || contexts.size < 2) return null
+  return house
 }

@@ -1,7 +1,8 @@
 export const HOUSE_IDS = ['G', 'R', 'H', 'S'] as const
 
 export type HouseId = (typeof HOUSE_IDS)[number]
-export type AnswerId = 'A' | 'B' | 'C' | 'D'
+/** Stable option id from the question bank, never the shuffled screen position. */
+export type AnswerId = string
 export type Lang = 'en' | 'ms'
 
 export interface Localized {

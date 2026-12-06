@@ -1,5 +1,7 @@
 # Question audit
 
+**Historical Version 4 notes.** The live bank is [sorting-v5-questions.md](sorting-v5-questions.md), checked by `tests/questions.test.ts`. These notes are not the Version 5 audit.
+
 These notes are generated from the bank metadata. They are not imported by the app. The shared edit line records the checklist used while writing the bank; it is not a separate human rewrite of every item.
 
 ## HOU-01

@@ -1,5 +1,7 @@
 # Personality prototypes, revised
 
+**Historical Version 4 portraits.** They include MBTI bands and are not produced by the Version 5 composer. Current fixture output is in [result-examples.md](result-examples.md).
+
 These six results were scored from complete 25-question attempts. Core answers were chosen on a real form. The two follow-up questions are the ones `chooseAdaptive` actually returns for that seed. House points, percentages, the close-house check, and the MBTI bands come from the current scoring code.
 
 A close result means the lead is within 10% of the points scored. None of these six is a joint match. A second house is named only as a secondary pull.

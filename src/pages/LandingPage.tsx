@@ -8,7 +8,7 @@ export function LandingPage() {
   const { t } = useI18n()
   const { attempt } = useQuiz()
   const resume =
-    attempt?.revealStage === 'combined' || attempt?.revealStage === 'mbti-reveal' || attempt?.revealStage === 'house'
+    attempt?.revealStage === 'combined'
       ? '/result'
       : attempt?.revealStage === 'house-reveal'
             ? '/sorting'

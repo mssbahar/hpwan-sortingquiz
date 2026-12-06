@@ -1,0 +1,26 @@
+{
+  "method": "100000 uniform seeded attempts. Each core form is used in rotation. Every option is chosen with equal probability. This is a numerical check of the selector and score totals, not a model of real answers and not a human recognition test.",
+  "runs": 100000,
+  "bankVersion": 5,
+  "scoringVersion": 5,
+  "wins": {
+    "G": 21861,
+    "R": 21989,
+    "H": 21766,
+    "S": 22133,
+    "joint": 12251
+  },
+  "exactTies": 12251,
+  "closeSetSizes": {
+    "one": 51062,
+    "two": 28736,
+    "three": 13100,
+    "four": 7102
+  },
+  "adaptiveQuestions": {
+    "house": 151959,
+    "expression": 224780,
+    "comparison": 23261
+  },
+  "coreToFinalLeaderChanges": 31442
+}

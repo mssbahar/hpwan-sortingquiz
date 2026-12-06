@@ -59,23 +59,3 @@ export function SealedLetter({
     </section>
   )
 }
-
-const MBTI_CODES = new Set([
-  'ENFJ', 'ENFP', 'ENTJ', 'ENTP', 'ESFJ', 'ESFP', 'ESTJ', 'ESTP',
-  'INFJ', 'INFP', 'INTJ', 'INTP', 'ISFJ', 'ISFP', 'ISTJ', 'ISTP',
-])
-
-export function TypePortrait({ code }: { code: string }) {
-  if (!MBTI_CODES.has(code)) return null
-  return <img className="type-portrait" src={`/art/mbti/${code}.jpg`} alt="" />
-}
-
-export function TypeLetters({ code }: { code: string }) {
-  return (
-    <div className="type-letters" aria-label={code}>
-      {code.split('').map((letter, index) => (
-        <span key={`${letter}-${index}`}>{letter}</span>
-      ))}
-    </div>
-  )
-}

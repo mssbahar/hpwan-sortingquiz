@@ -1,54 +1,51 @@
-# Scoring
+# Scoring (Version 5)
 
-The ceremony asks 25 questions. Each one has four answers and one selected answer. There is no second choice, no skip, and no replacement question. Scenario F, which would have restored skipped evidence, is not implemented because skipping was removed.
+This is the algorithm in the site. The rules it implements are [plans-and-rules-v5.md](plans-and-rules-v5.md). Version 4 scoring is archived in [archive/scoring-v4.md](archive/scoring-v4.md).
 
-## What a core form contains
+## What earns House points
 
-A stored seed picks one of seven prevalidated forms. The first 23 questions are fixed for that attempt:
+Only a question with `kind: "house"` adds to the four House totals. Each selected answer contributes the integer vector stored on that option. Expression questions and comparison questions add zero.
 
-- 7 house-only questions, from different dimensions.
-- 12 hybrid questions, exactly 3 on each MBTI axis. Across those 12, each of the six house pairs appears twice.
-- 4 dedicated MBTI questions, exactly 1 on each axis.
+For every general House question, the four options together give each House exactly 4 points. Allowed shapes in the bank are `4` and `2+2`. A participant’s sixteen core House answers therefore allocate 64 points. Each extra general question selected in the adaptive round adds 4 allocated points, up to 76.
 
-The order of those 23 questions is shuffled only after the form has been checked. Answer order is shuffled separately and stored. Scoring reads answer ids. It does not read the position on screen or the translated sentence.
+```
+raw[house] = sum of selected general answers
+allocated = 4 × number of general answers
+share[house] = raw[house] / allocated × 100
+```
 
-Questions 24 and 25 are chosen on the device after question 23, then again after question 24. Changing an earlier answer drops the adaptive questions and their answers. Refresh uses the stored ids, so the quiz does not reshuffle.
+Displayed percentages use largest-remainder rounding. When two Houses have the same remainder and the same raw score, the attempt seed rotates which one receives the extra percent. The four displayed percentages add to 100. They are a share of allocated points, not a probability.
 
-## House points
+Ranking uses the raw totals. The bars stay in the fixed order Gryffindor, Ravenclaw, Hufflepuff, Slytherin so the page does not reshuffle when a rounded percent and a raw total disagree.
 
-House-only and hybrid answers carry a house vector. The four numbers in one answer always add to 4. The shapes are `4`, `3+1`, `2+2`, and `2+1+1`. Dedicated MBTI questions and comparison questions add nothing to the general house total.
+## Ties and close results
 
-A house-only question offers 4 points to each house across its four answers. Any 7 of them are therefore worth 28 points per house. The 12 hybrids are built so each house can receive 48 points from them. Together, the 19 general house questions offer 76 points to each house, 304 in total. The participant’s chosen vectors are what get added. The displayed total is `4 × answered general-house questions`. Adaptive house questions can raise that to 80 or 84.
+An exact tie for the highest raw score stays a joint match. No seed, title, comparison score, or expression trait breaks it.
 
-Percentages use the largest-remainder method and add to 100. If two houses have the same remainder and the same raw score, the extra percentage point rotates by the attempt seed among those houses only. Refresh stays stable, and Gryffindor is not permanently first.
+A House is close when its raw score is within 10% of the allocated points of the leader. The threshold is the provisional value from Version 4. It is not a calibrated confidence score. A sole leader with one other House inside that gap is described as close. Three or four Houses inside the gap are described as mixed.
 
-An exact raw-score tie stays a joint match. MBTI never breaks a house tie. The old primary-answer-count tie-break is gone.
+A secondary House is named only when it has the unique second raw score and at least two selected answers, in different contexts, carry a supporting `value.{House}.*` tag. A tie for second place is not broken.
 
-Two houses are close when the gap from the leader is at most 10% of the allocated points. For a 76-point core, a gap of 7 qualifies and a gap of 8 does not.
+Comparison answers store a signed preference from −2 to +2 for the named pair. Positive favours the first House in the question’s pair. That sign can be mentioned as a trade-off. It never changes the raw totals or the displayed leader.
 
-## MBTI
+## Adaptive questions 22–25
 
-Hybrid answers add `+1` or `-1` on one axis, with two answers on each pole. The same motivation keeps the same house vector when only the letter changes. Dedicated answers use `+2`, `+1`, `-1`, and `-2`. Positive points favour E, S, T, and J. Negative points favour I, N, F, and P.
+After the 21 core questions, four questions are chosen from the approved bank. The choice is recomputed from the attempt seed, the questions already shown, the raw scores, the close set, and the evidence ledger. A question is not repeated. A near-duplicate stem (English token overlap of 0.72 or higher, same kind) is skipped when another candidate exists.
 
-An axis index is the signed total divided by the absolute weights actually answered. The bar is `50 + 50 × index`. These bands are response indicators, not probabilities:
+Questions 22–24:
 
-- slight through 0.20
-- moderate through 0.60
-- consistent above that
+1. If two or more Houses are close, rank unused general questions by mean squared score separation across the close pairs, then a context not yet used, then a less-used dimension, then the seed. The separation is the average, over the four options and the close pairs, of the squared difference between the two Houses’ points on that option.
+2. If the ranking is clear, choose an expression question. Priority is a second context for a trait chosen once, then a question that could confirm or diverge from a trait already chosen, then a family not yet chosen, then the seed.
+3. On question 24 only, a comparison question may be used when exactly two Houses are close, no comparison has been used yet, and either no general question separates them or every separating general question repeats a context already seen. At most one comparison is used. If that pool is empty, a general question is used instead.
 
-A finished result always shows four letters, one of the 16 types. If an axis adds up even, the side with more answers is used. If that is even too, the attempt seed picks a side, and the same attempt keeps that letter after a refresh. A slight axis can show one alternative code.
+Question 25 is always an unused expression question, chosen with the same expression priority.
 
-## Comparison
-
-Comparison questions are a separate signed index. They do not change the four percentages. They can move the primary house only when all of these are true:
-
-- the two houses were already within 10% of the allocated points
-- both comparison answers favour the same house
-- the combined absolute score is at least 3
-- at least 15 general house answers exist
-
-One comparison cannot do this, because its largest absolute score is 2. Otherwise the raw leader, or the joint match, stands, and the result says so.
+Changing an earlier answer clears the later adaptive questions and their answers. The core order and earlier answers stay.
 
 ## Session
 
-The saved attempt is schema version 4. It stores the seed, form, core ids, answer orders, selections, index, adaptive ids and reasons, and the reveal stage. Anything that is not a valid version-4 attempt, including an old 15-question session, is discarded. Language is stored separately, so clearing an attempt does not reset the language.
+`sorting-ceremony-attempt` is schema 5 and stores the bank version, scoring version, seed, form, core order, adaptive ids and reasons, option orders, selections, index, and reveal stage. A version 4 attempt is discarded. The language preference is stored separately and kept.
+
+## What this does not do
+
+Scores are not adjusted to make the four Houses win equally often. There is no four-letter type. Human comprehension testing has not been run.

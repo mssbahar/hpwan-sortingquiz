@@ -2,7 +2,7 @@ import { CRESTS, HOUSE_SCENES } from '../data/art.ts'
 import { HOUSES, houseList } from '../data/houses.ts'
 import type { Dictionary } from '../i18n/en.ts'
 import { type Lang } from '../types.ts'
-import { line, type PersonalityProfile } from './personalityAnalysis.ts'
+import { line, type PersonalityProfile } from './portrait.ts'
 
 export interface CardCopy {
   t: Dictionary
@@ -63,7 +63,7 @@ export async function renderResultCard(copy: CardCopy): Promise<Blob> {
   const lead = copy.profile.primary[0] ?? 'G'
   const theme = HOUSES[lead]
   const title = copy.profile.primary.length > 1 ? houseList(copy.profile.primary) : theme.name
-  const code = copy.profile.mbti.code
+  const descriptor = copy.profile.title ? line(copy.lang, copy.profile.title) : title
 
   ctx.fillStyle = '#120c09'
   ctx.fillRect(0, 0, 1080, 1350)
@@ -90,19 +90,6 @@ export async function renderResultCard(copy: CardCopy): Promise<Blob> {
     ctx.fill()
   }
 
-  const portrait = await loadImage(`/art/mbti/${code}.jpg`)
-  if (portrait) {
-    ctx.save()
-    arch(ctx, 360, 390, 360, 460)
-    ctx.clip()
-    cover(ctx, portrait, 360, 390, 360, 460)
-    ctx.restore()
-    ctx.strokeStyle = '#e7d3a1'
-    ctx.lineWidth = 4
-    arch(ctx, 360, 390, 360, 460)
-    ctx.stroke()
-  }
-
   const crest = await loadImage(CRESTS[lead])
   if (crest) {
     ctx.save()
@@ -125,17 +112,17 @@ export async function renderResultCard(copy: CardCopy): Promise<Blob> {
 
   ctx.fillStyle = '#f5e9d0'
   ctx.font = '600 48px Cinzel, Palatino, serif'
-  const archetypeLines = wrap(ctx, line(copy.lang, copy.profile.archetype), 820).slice(0, 2)
+  const archetypeLines = wrap(ctx, descriptor, 820).slice(0, 2)
   archetypeLines.forEach((row, index) => ctx.fillText(row, 540, 968 + index * 56))
   const afterTitle = 968 + archetypeLines.length * 56
 
   ctx.fillStyle = '#c9a45c'
   ctx.font = '500 26px Cinzel, Palatino, serif'
-  ctx.fillText(`${title}  ·  ${code}`, 540, afterTitle + 6)
+  ctx.fillText(copy.profile.title ? `${title}  ·  ${descriptor}` : title, 540, afterTitle + 6)
 
   ctx.fillStyle = 'rgba(245,233,208,0.92)'
   ctx.font = '400 22px Inter, sans-serif'
-  const story = wrap(ctx, line(copy.lang, copy.profile.story.statement), 760).slice(0, 3)
+  const story = wrap(ctx, line(copy.lang, copy.profile.statement), 760).slice(0, 3)
   story.forEach((row, index) => ctx.fillText(row, 540, 1188 + index * 30))
 
   ctx.fillStyle = 'rgba(201,164,92,0.8)'

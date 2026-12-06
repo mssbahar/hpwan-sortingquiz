@@ -1,6 +1,6 @@
 # Comprehension protocol
 
-This protocol has not been run. It is the procedure for a later human read-through. Do not cite it as completed testing.
+This protocol has not been run, including for Version 5. It is the procedure for a later human read-through. Do not cite it as completed testing. No participant recognition rate is available.
 
 ## Questions
 

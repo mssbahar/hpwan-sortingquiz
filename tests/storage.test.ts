@@ -54,8 +54,11 @@ describe('language and progress', () => {
     expect(sceneForQuestion(22)).toBe('greathall')
   })
 
-  it('rejects an old 15-question session', () => {
+  it('rejects an old 15-question session and a version 4 attempt', () => {
     sessionStorage.setItem('sorting-ceremony-attempt', JSON.stringify({ questionOrder: Array(15).fill('Q01') }))
     expect(loadAttempt()).toBeNull()
+    sessionStorage.setItem('sorting-ceremony-attempt', JSON.stringify({ schemaVersion: 4, coreOrder: Array(23).fill('V5-CV-01') }))
+    expect(loadAttempt()).toBeNull()
+    expect(loadLanguage()).toBe('en')
   })
 })
